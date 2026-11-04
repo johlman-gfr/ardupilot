@@ -1494,14 +1494,15 @@ MAV_MISSION_RESULT AP_Mission::mavlink_int_to_mission_cmd(const mavlink_mission_
 #if defined(INCLUDE_HIGH_PRECISION_GPS)
         // Add high precision (moved from param1 to param4 because param1 was in use):
         if (cmd.id == MAV_CMD_NAV_WAYPOINT) {
-          uint16_t param_bytes = packet.param4; // The extra two digits precision for lat/long are encoded here
+          // The extra two digits precision for lat/long are encoded here
+          const uint16_t param_bytes = (uint16_t)constrain_float(packet.param4, 0, UINT16_MAX);
 #if 0
           // Original implementation had an unnecessary 128 offset, not sure why..
           cmd.content.location.lat_hp = (param_bytes & 0xFF) - 128; //Lower byte with 128 offset
           cmd.content.location.lng_hp = ((param_bytes >> 8) & 0x00FF) - 128; //Upper byte with 128 offset
 #endif
-          cmd.content.location.lat_hp = param_bytes & 0xFF;
-          cmd.content.location.lng_hp = (param_bytes >> 8) & 0x00FF;
+          cmd.content.location.lat_hp = (int8_t)(param_bytes & 0xFF);
+          cmd.content.location.lng_hp = (int8_t)((param_bytes >> 8) & 0xFF);
         }
 #endif
 
@@ -1653,7 +1654,7 @@ bool AP_Mission::mission_cmd_to_mavlink_int(const AP_Mission::Mission_Command& c
 #endif
 #if defined(INCLUDE_HIGH_PRECISION_GPS)
         // Slide lat/lng high precision fields into this param
-        packet.param4 = cmd.content.location.lat_hp | (cmd.content.location.lng_hp << 8);
+        packet.param4 = (uint16_t)((uint8_t)cmd.content.location.lat_hp | ((uint16_t)(uint8_t)cmd.content.location.lng_hp << 8));
 #endif
         break;
 

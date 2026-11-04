@@ -2781,6 +2781,11 @@ void GCS::update_send()
     for (uint8_t i=0; i<first_backend_to_send; i++) {
         chan(i)->update_send();
     }
+    // push this loop's messages out now (low latency for the companion
+    // computer) with one flush per channel rather than one per message
+    for (uint8_t i=0; i<num_gcs(); i++) {
+        mavlink_comm_port[chan(i)->get_chan()]->flush();
+    }
 
     service_statustext();
 
@@ -6911,7 +6916,6 @@ bool GCS_MAVLINK::try_send_message(const enum ap_message id)
         break;
     }
 
-    mavlink_comm_port[chan]->flush();
     return ret;
 }
 

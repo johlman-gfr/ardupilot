@@ -55,6 +55,7 @@ void AP_DAL_GPS::start_frame()
         RGPI.vertical_accuracy_returncode = gps.vertical_accuracy(i, RGPJ.vacc);
         RGPJ.hdop = gps.get_hdop(i);
         RGPI.num_sats = gps.num_sats(i);
+        RGPI.type = (uint8_t)gps.get_type(i);
        RGPI.get_lag_returncode = gps.get_lag(i, RGPI.lag_sec);
 
         RGPJ.velocity = gps.velocity(i);

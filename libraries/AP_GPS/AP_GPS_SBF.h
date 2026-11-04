@@ -397,7 +397,7 @@ private:
     bool attEulerValid = false;
     AuxAntPositionsSub auxAntPosition;
     bool auxAntPositionValid = false;
-    uint32_t lastGpsYawAccuracy_ms = 0;
 #endif // GPS_MOVING_BASELINE
+    uint32_t lastGpsYawAccuracy_ms = 0;
 };
 #endif

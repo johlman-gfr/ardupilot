@@ -124,6 +124,8 @@ AP_GPS_SBF::read(void)
                                              port->get_flow_control() != AP_HAL::UARTDriver::flow_control::FLOW_CONTROL_ENABLE ? "none" : "RTS|CTS") == -1) {
                                     config_string = nullptr;
                                 }
+#else
+                                config_step = Config_State::SSO;
 #endif
                                 break;
                             case Config_State::SSO:
@@ -195,9 +197,11 @@ AP_GPS_SBF::read(void)
                                 if (get_type() == AP_GPS::GPS_Type::GPS_TYPE_SBF_DUAL_ANTENNA) {
                                     targetGA = "MultiAntenna";
                                 }
-                                if (asprintf(&config_string, "sga, %s\n", targetGA)) {
+                                if (asprintf(&config_string, "sga, %s\n", targetGA) == -1) {
                                   config_string = nullptr;
                                 }
+#else
+                                config_step = Config_State::Complete;
 #endif
                                 break;
                             }
@@ -251,6 +255,7 @@ AP_GPS_SBF::read(void)
                          (int)GPS_SBF_STREAM_NUMBER,
                          (int)params.com_port,
                          extra_config) == -1) {
+                config_string = nullptr;
             }
 
             if (config_string != nullptr) {
@@ -262,8 +267,9 @@ AP_GPS_SBF::read(void)
                     GCS_SEND_TEXT(MAV_SEVERITY_INFO, "Send SBF init (no yaw_acc): %s",
                                   config_string);
                     port->write((const uint8_t*)config_string, config_length);
-                    readyForCommand = false;
                 }
+                free(config_string);
+                config_string = nullptr;
             }
         }
     }

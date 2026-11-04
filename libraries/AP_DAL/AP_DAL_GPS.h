@@ -99,6 +99,11 @@ public:
         return _RGPI[instance].gps_yaw_deg_returncode;
     }
 
+    // GPS driver type (AP_GPS::GPS_Type) of an instance
+    uint8_t get_type(uint8_t sensor_id) const {
+        return _RGPI[sensor_id].type;
+    }
+
     uint8_t num_sensors(void) const {
         return _RGPH.num_sensors;
     }

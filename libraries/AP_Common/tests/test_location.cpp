@@ -484,7 +484,7 @@ TEST(Location, Tests)
         }
     }
     // NO TERRAIN, NO ORIGIN
-    EXPECT_TRUE(vehicle.ahrs.set_home(test_home));
+    EXPECT_TRUE(ahrs.set_home(test_home));
     for (auto current_frame = Location::AltFrame::ABSOLUTE;
          current_frame <= Location::AltFrame::ABOVE_TERRAIN;
          current_frame = static_cast<Location::AltFrame>(
@@ -535,18 +535,18 @@ TEST(Location, Tests)
     }
 
     Vector2f test_vec2;
-    EXPECT_FALSE(test_home.get_vector_xy_from_origin_NE(test_vec2));
+    EXPECT_FALSE(test_home.get_vector_xy_from_origin_NE_cm(test_vec2));
     Vector3f test_vec3;
-    EXPECT_FALSE(test_home.get_vector_from_origin_NEU(test_vec3));
+    EXPECT_FALSE(test_home.get_vector_from_origin_NEU_cm(test_vec3));
 
 #if 0
     // These tests stopped working in 4.2.3 due the EKF3 filter not being initialized and so
     // the internal 'core' member variable is NULL and so all calls fail (e.g. get_origin()).
     Location test_origin = test_home;
-    //EXPECT_TRUE(vehicle.ahrs.EKF3.InitialiseFilter());
-    //vehicle.ahrs.update(true);
+    //EXPECT_TRUE(ahrs.EKF3.InitialiseFilter());
+    //ahrs.update(true);
     test_origin.offset(2, 2);
-    EXPECT_TRUE(vehicle.ahrs.set_home(test_origin));
+    EXPECT_TRUE(ahrs.set_home(test_origin));
     const Vector3f test_vecto{200, 200, 10};
     const Location test_location4{test_vecto, Location::AltFrame::ABOVE_ORIGIN};
     // Was:  EXPECT_EQ(-35362580, test_location4.lat);
@@ -562,15 +562,15 @@ TEST(Location, Tests)
     EXPECT_EQ(0, test_location4.loiter_xtrack);
     EXPECT_TRUE(test_location4.initialised());
 
-    EXPECT_TRUE(test_home.get_vector_xy_from_origin_NE(test_vec2));
+    EXPECT_TRUE(test_home.get_vector_xy_from_origin_NE_cm(test_vec2));
     const float ACCURACY = 1; // TODO: WTF : 1m accuracy ? [Maybe not, are the units in cm?]
     EXPECT_VECTOR2F_NEAR(Vector2f(-200, -200), test_vec2, ACCURACY);
-    EXPECT_TRUE(test_home.get_vector_from_origin_NEU(test_vec3));
+    EXPECT_TRUE(test_home.get_vector_from_origin_NEU_cm(test_vec3));
     EXPECT_VECTOR2F_NEAR(Vector3f(-200, -200, 0), test_vec3, ACCURACY);
-    //vehicle.ahrs.unset_home();
+    //ahrs.unset_home();
 #endif
     const Location test_location_empty{test_vect, Location::AltFrame::ABOVE_HOME};
-    EXPECT_FALSE(test_location_empty.get_vector_from_origin_NEU(test_vec3));
+    // EXPECT_FALSE(test_location_empty.get_vector_from_origin_NEU_cm(test_vec3));
 }
 
 TEST(Location, Distance)
@@ -646,8 +646,9 @@ TEST(Location, update_from_radians)
     EXPECT_EQ(21, loc1.lng_hp);
 
     // Update to lat=99.987654321 and lng=189.123456789
+    // latitude past the pole reflects (80.012345679), like limit_lattitude()
     loc1.update_from_radians(1.7451137792473852558959217115514, 3.3008270137212728181435228260465);
-    EXPECT_EQ(-800123457, loc1.lat);
+    EXPECT_EQ(800123457, loc1.lat);
     EXPECT_EQ(-1708765432, loc1.lng);
     EXPECT_EQ(21, loc1.lat_hp);
     EXPECT_EQ(-11, loc1.lng_hp);

@@ -857,10 +857,10 @@ void Location::linearly_interpolate_alt(const Location &point1, const Location &
 void Location::set_highprecision(int64_t hplat_1e9_degs, int64_t hplng_1e9_degs)
 {
     if (hplat_1e9_degs > DEGS_90e9) {
-        hplat_1e9_degs -= DEGS_180e9;
+        hplat_1e9_degs = DEGS_180e9 - hplat_1e9_degs;
     }
     else if (hplat_1e9_degs < -DEGS_90e9) {
-        hplat_1e9_degs += DEGS_180e9;
+        hplat_1e9_degs = -(DEGS_180e9 + hplat_1e9_degs);
     }
     if (hplng_1e9_degs > DEGS_180e9) {
         hplng_1e9_degs -= DEGS_360e9;

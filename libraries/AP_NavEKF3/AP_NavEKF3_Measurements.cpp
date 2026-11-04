@@ -1224,8 +1224,8 @@ void NavEKF3_core::update_gps_selection(void)
 // than just a place.
 
     if (default_yaw_gps < 0) {
-       for (unsigned i=0; i < AP::gps().num_sensors(); ++i) {
-            if (AP::gps().get_type(i) == AP_GPS::GPS_TYPE_UBLOX_RTK_ROVER) {
+       for (unsigned i=0; i < gps.num_sensors(); ++i) {
+            if (gps.get_type(i) == AP_GPS::GPS_TYPE_UBLOX_RTK_ROVER) {
                 default_yaw_gps = i;
                 break;
             }
@@ -1256,10 +1256,10 @@ void NavEKF3_core::update_gps_selection(void)
 
 #if defined(INCLUDE_AMH_GPSYAW_CHANGES) && !APM_BUILD_TYPE(APM_BUILD_AP_DAL_Standalone)
     const uint8_t prev_yaw_gps = selected_yaw_gps;
-    if (AP::gps().get_type(selected_gps) == AP_GPS::GPS_TYPE_UBLOX_RTK_ROVER) {
+    if (gps.get_type(selected_gps) == AP_GPS::GPS_TYPE_UBLOX_RTK_ROVER) {
         selected_yaw_gps = selected_gps;
     } else if (   (default_yaw_gps >= 0)
-               && (AP::gps().status(default_yaw_gps) >= AP::gps().status(selected_gps))) {
+               && (gps.status(default_yaw_gps) >= gps.status(selected_gps))) {
         // The question here is whether GPS status should be considered if we have a
         // UBLOX_RTK_ROVER setup. In other words, is the GPS yaw provided by UBLOX_RTK_ROVER
         // is *always better* than "heading of motion" (which is actually pretty bad)? If it is
@@ -1276,8 +1276,8 @@ void NavEKF3_core::update_gps_selection(void)
     if (   (prev_yaw_gps != selected_yaw_gps)
         && frontend->sources.gps_yaw_enabled()
         && (default_yaw_gps >= 0)
-        && (AP::gps().get_type(default_yaw_gps) == AP_GPS::GPS_TYPE_UBLOX_RTK_ROVER)
-        && (AP::gps().get_type(selected_yaw_gps) != AP_GPS::GPS_TYPE_UBLOX_RTK_ROVER))
+        && (gps.get_type(default_yaw_gps) == AP_GPS::GPS_TYPE_UBLOX_RTK_ROVER)
+        && (gps.get_type(selected_yaw_gps) != AP_GPS::GPS_TYPE_UBLOX_RTK_ROVER))
     {
         GCS_SEND_TEXT(MAV_SEVERITY_WARNING, "MovingBaseline-Rover (GPS %u) is not yaw source!",
                       default_yaw_gps + 1);

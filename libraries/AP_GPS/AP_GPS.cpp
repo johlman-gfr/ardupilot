@@ -1449,10 +1449,12 @@ void AP_GPS::send_mavlink_hpposllh_gps_raw(mavlink_channel_t chan)
     float yaw_deg = 0.0f;
     float hdg_acc = 0.0f;
     uint32_t time_ms = 0;
-    gps_yaw_deg(yaw_deg, hdg_acc, time_ms);
+    if (!gps_yaw_deg(yaw_deg, hdg_acc, time_ms)) {
+        yaw_deg = 720.0f;  // "unknown" per the message definition
+    }
     mavlink_msg_hpposllh_gps_raw_int_send(
         chan,
-        last_fix_time_ms(0)*(uint64_t)1000,
+        last_fix_time_ms(0),  // field is time_boot_ms; sending us wrapped after ~71 min
         loc.get_lat_hp(),  // in 1E9 degrees, as a double
         loc.get_lon_hp(),  // in 1E9 degrees, as a double
         0,                    // TODO: Elipsoid height in mm

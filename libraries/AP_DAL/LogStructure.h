@@ -293,6 +293,7 @@ struct log_RGPI {
     uint8_t status;
     uint8_t num_sats;
     uint8_t instance;
+    uint8_t type;
     uint8_t _end;
 };
 
@@ -631,7 +632,7 @@ struct log_RTER {
     { LOG_RGPH_MSG, RLOG_SIZE(RGPH),                                   \
       "RGPH", "BB", "NumInst,Primary", "--", "--" },  \
     { LOG_RGPI_MSG, RLOG_SIZE(RGPI),                                   \
-      "RGPI", "ffffBBBB", "OX,OY,OZ,Lg,Flags,Stat,NSats,I", "-------#", "--------" }, \
+      "RGPI", "ffffBBBBB", "OX,OY,OZ,Lg,Flags,Stat,NSats,I,Type", "-------#-", "---------" }, \
     { LOG_RGPJ_MSG, RLOG_SIZE(RGPJ),                                   \
       "RGPJ", "IffffffIiiiffHB", "TS,VX,VY,VZ,SA,Y,YA,YT,Lat,Lon,Alt,HA,VA,HD,I", "--------------#", "---------------" }, \
     { LOG_RMGH_MSG, RLOG_SIZE(RMGH),                                   \

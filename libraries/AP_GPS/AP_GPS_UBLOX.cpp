@@ -552,7 +552,6 @@ AP_GPS_UBLOX::read(void)
     if (gps._auto_config == AP_GPS::GPS_AUTO_CONFIG_DISABLE) {
         // We don't configure the GPS but still need VERSION to check for F9P support
         if(!_have_version && !hal.util->get_soft_armed() && (millis_now - _last_config_time >= 2000)) {
-            _request_next_config();
             _last_config_time = millis_now;
             if ((millis_now - _last_cfg_sent_time) >= 60000) {
                 // @amh Only print this every 60 seconds as a reminder to fix this issue
@@ -1560,7 +1559,7 @@ AP_GPS_UBLOX::_parse_gps(void)
     case MSG_HPPOSLLH:
         Debug("MSG_HPPOSLLH next_fix=%u [%u]", next_fix, state.instance+1);
         haveHpposMsg = true;
-        _check_new_itow(_buffer.posllh.itow);
+        _check_new_itow(_buffer.hpposllh.itow);
         _last_pos_time        = _buffer.hpposllh.itow;
         state.location.lng    = _buffer.hpposllh.longitude;
         state.location.lat    = _buffer.hpposllh.latitude;
@@ -1750,12 +1749,8 @@ AP_GPS_UBLOX::_parse_gps(void)
         }
 
         _last_pvt_itow = _buffer.pvt.itow;
-        _last_pos_time        = _buffer.pvt.itow;
-        state.location.lng    = _buffer.pvt.lon;
-        state.location.lat    = _buffer.pvt.lat;
         state.have_undulation = true;
         state.undulation = (_buffer.pvt.h_msl - _buffer.pvt.h_ellipsoid) * 0.001;
-        set_alt_amsl_cm(state, _buffer.pvt.h_msl / 10);
         switch (_buffer.pvt.fix_type)
         {
             case 0:
@@ -1788,14 +1783,14 @@ AP_GPS_UBLOX::_parse_gps(void)
                 state.status = AP_GPS::NO_FIX;
                 break;
         }
-        //JO: Use HPPOSLLH if available:
+        //JO: Use HPPOSLLH if available; PVT position must not overwrite (or mix with) the HP fix
         if(!haveHpposMsg){
-            _check_new_itow(_buffer.pvt.itow);
             _last_pos_time        = _buffer.pvt.itow;
             state.location.lng    = _buffer.pvt.lon;
             state.location.lat    = _buffer.pvt.lat;
-            state.location.alt    = _buffer.pvt.h_msl / 10;
-            _new_position = true;
+            state.location.lng_hp = 0;
+            state.location.lat_hp = 0;
+            set_alt_amsl_cm(state, _buffer.pvt.h_msl / 10);
             state.horizontal_accuracy = _buffer.pvt.h_acc*1.0e-3f;
             state.vertical_accuracy = _buffer.pvt.v_acc*1.0e-3f;
             state.have_horizontal_accuracy = true;
@@ -1803,10 +1798,6 @@ AP_GPS_UBLOX::_parse_gps(void)
         }
         next_fix = state.status;
         _new_position = true;
-        state.horizontal_accuracy = _buffer.pvt.h_acc*1.0e-3f;
-        state.vertical_accuracy = _buffer.pvt.v_acc*1.0e-3f;
-        state.have_horizontal_accuracy = true;
-        state.have_vertical_accuracy = true;
         // SVs
         state.num_sats    = _buffer.pvt.num_sv;
         // velocity     

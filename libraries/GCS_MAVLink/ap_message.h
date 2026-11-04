@@ -115,5 +115,7 @@ enum ap_message : uint8_t {
 #if AP_MAVLINK_MSG_FLIGHT_INFORMATION_ENABLED
     MSG_FLIGHT_INFORMATION             = 100,
 #endif
+    MSG_HPPOSLLH_GPS_RAW               = 101,
+    MSG_HPPOSLLH_LOCATION              = 102,
     MSG_LAST // MSG_LAST must be the last entry in this enum
 };

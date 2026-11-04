@@ -259,6 +259,9 @@ static const ap_message STREAM_EXTENDED_STATUS_msgs[] = {
 #if AP_GPS_GPS2_RTK_SENDING_ENABLED
     MSG_GPS2_RTK,
 #endif
+#if APM_BUILD_TYPE(APM_BUILD_Rover)
+    MSG_HPPOSLLH_GPS_RAW,
+#endif
     MSG_NAV_CONTROLLER_OUTPUT,
 #if AP_FENCE_ENABLED
     MSG_FENCE_STATUS,
@@ -271,6 +274,10 @@ static const ap_message STREAM_EXTENDED_STATUS_msgs[] = {
 
 static const ap_message STREAM_POSITION_msgs[] = {
 #if AP_AHRS_ENABLED
+#if APM_BUILD_TYPE(APM_BUILD_Rover)
+    MSG_ATTITUDE,
+    MSG_HPPOSLLH_LOCATION,
+#endif
     MSG_LOCATION,
     MSG_LOCAL_POSITION
 #endif  // AP_AHRS_ENABLED
@@ -290,7 +297,7 @@ static const ap_message STREAM_RC_CHANNELS_msgs[] = {
 };
 
 static const ap_message STREAM_EXTRA1_msgs[] = {
-#if AP_AHRS_ENABLED
+#if AP_AHRS_ENABLED && !APM_BUILD_TYPE(APM_BUILD_Rover)
     MSG_ATTITUDE,
 #endif  // AP_AHRS_ENABLED
 #if AP_SIM_ENABLED
@@ -395,9 +402,14 @@ static const ap_message STREAM_ADSB_msgs[] = {
 #define MAV_STREAM_TERMINATOR { (streams)0, nullptr, 0 }
 
 const struct GCS_MAVLINK::stream_entries GCS_MAVLINK::all_stream_entries[] = {
+#if APM_BUILD_TYPE(APM_BUILD_Rover)
+    MAV_STREAM_ENTRY(STREAM_POSITION),
+#endif
     MAV_STREAM_ENTRY(STREAM_RAW_SENSORS),
     MAV_STREAM_ENTRY(STREAM_EXTENDED_STATUS),
+#if !APM_BUILD_TYPE(APM_BUILD_Rover)
     MAV_STREAM_ENTRY(STREAM_POSITION),
+#endif
     MAV_STREAM_ENTRY(STREAM_RAW_CONTROLLER),
     MAV_STREAM_ENTRY(STREAM_RC_CHANNELS),
     MAV_STREAM_ENTRY(STREAM_EXTRA1),

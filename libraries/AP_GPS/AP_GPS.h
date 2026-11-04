@@ -521,6 +521,14 @@ public:
 
     // return last fix time since the 1/1/1970 in microseconds
     uint64_t time_epoch_usec(uint8_t instance) const;
+
+#if AP_GPS_PPS_ENABLED
+    // convert a local AP_HAL::micros64() timestamp to UTC microseconds
+    // using the GPS timepulse on GPS_PPS_PIN. False unless PPS is locked
+    bool pps_local_to_utc_usec(uint64_t local_us, uint64_t &utc_us) const;
+    // 0: no PPS input, 1: PPS input but not locked to GPS time, 2: locked
+    uint8_t pps_status() const;
+#endif
     uint64_t time_epoch_usec(void) const {
         return time_epoch_usec(primary_instance);
     }
@@ -623,6 +631,9 @@ protected:
     AP_Int8 _blend_mask;
     AP_Int16 _driver_options;
     AP_Int8 _primary;
+#if AP_GPS_PPS_ENABLED
+    AP_Int8 _pps_pin;
+#endif
 
     uint32_t _log_gps_bit = -1;
 
@@ -770,6 +781,22 @@ private:
 #if GPS_MAX_RECEIVERS > 1
     /// Update primary instance
     void update_primary(void);
+
+#if AP_GPS_PPS_ENABLED
+    void update_pps();
+    void pps_irq(uint8_t pin, bool high, uint32_t timestamp_us);
+    struct {
+        int8_t pin = -1;                // last GPS_PPS_PIN seen
+        bool attached;
+        volatile uint32_t irq_us;       // AP_HAL::micros() of the latest rising edge
+        volatile uint32_t irq_count;
+        uint32_t seen_count;
+        uint64_t edge_local_us;         // latest edge, local clock
+        uint64_t edge_utc_us;           // latest edge, UTC (a whole second)
+        float local_us_per_s = 1.0e6f;  // local clock microseconds per GPS second
+        uint8_t good_edges;             // consecutive edges one second apart
+    } pps;
+#endif
 #endif
 
     // helper function for mavlink gps yaw

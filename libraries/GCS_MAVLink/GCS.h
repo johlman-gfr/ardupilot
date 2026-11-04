@@ -368,6 +368,9 @@ public:
     void send_ahrs();
     void send_opticalflow();
     virtual void send_attitude() const;
+#if AP_GPS_PPS_ENABLED
+    void send_attitude_utc() const;
+#endif
     virtual void send_attitude_quaternion() const;
     void send_autopilot_version() const;
     void send_extended_sys_state() const;

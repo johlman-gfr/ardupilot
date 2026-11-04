@@ -276,6 +276,9 @@ static const ap_message STREAM_POSITION_msgs[] = {
 #if AP_AHRS_ENABLED
 #if APM_BUILD_TYPE(APM_BUILD_Rover)
     MSG_ATTITUDE,
+#if AP_GPS_PPS_ENABLED
+    MSG_ATTITUDE_UTC,
+#endif
     MSG_HPPOSLLH_LOCATION,
 #endif
     MSG_LOCATION,

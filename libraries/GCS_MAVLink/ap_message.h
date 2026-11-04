@@ -117,5 +117,6 @@ enum ap_message : uint8_t {
 #endif
     MSG_HPPOSLLH_GPS_RAW               = 101,
     MSG_HPPOSLLH_LOCATION              = 102,
+    MSG_ATTITUDE_UTC                   = 103,
     MSG_LAST // MSG_LAST must be the last entry in this enum
 };

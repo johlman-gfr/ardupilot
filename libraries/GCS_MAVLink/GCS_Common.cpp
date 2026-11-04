@@ -6094,6 +6094,35 @@ void GCS_MAVLINK::send_attitude() const
 #endif
 }
 
+#if AP_GPS_PPS_ENABLED
+// ATTITUDE stamped with the IMU sample time (boot and PPS-locked UTC) rather than send time
+void GCS_MAVLINK::send_attitude_utc() const
+{
+#if AP_AHRS_ENABLED
+    const AP_AHRS &ahrs = AP::ahrs();
+    const uint64_t now_us = AP_HAL::micros64();
+    const uint64_t sample_us = now_us - uint32_t(uint32_t(now_us) - AP::ins().get_last_update_usec());
+    const AP_GPS &gps = AP::gps();
+    uint64_t utc_us;
+    if (!gps.pps_local_to_utc_usec(sample_us, utc_us)) {
+        utc_us = 0;
+    }
+    const Vector3f omega = ahrs.get_gyro();
+    mavlink_msg_attitude_utc_send(
+        chan,
+        utc_us,
+        sample_us,
+        ahrs.get_roll_rad(),
+        ahrs.get_pitch_rad(),
+        ahrs.get_yaw_rad(),
+        omega.x,
+        omega.y,
+        omega.z,
+        gps.pps_status());
+#endif
+}
+#endif  // AP_GPS_PPS_ENABLED
+
 void GCS_MAVLINK::send_attitude_quaternion() const
 {
 #if AP_AHRS_ENABLED
@@ -6585,6 +6614,12 @@ bool GCS_MAVLINK::try_send_message(const enum ap_message id)
         AP::gps().send_mavlink_gps_raw(chan);
         break;
 #endif  // AP_GPS_GPS_RAW_INT_SENDING_ENABLED
+#if AP_GPS_PPS_ENABLED
+    case MSG_ATTITUDE_UTC:
+        CHECK_PAYLOAD_SIZE(ATTITUDE_UTC);
+        send_attitude_utc();
+        break;
+#endif
     case MSG_HPPOSLLH_GPS_RAW:
         CHECK_PAYLOAD_SIZE(HPPOSLLH_GPS_RAW_INT);
         AP::gps().send_mavlink_hpposllh_gps_raw(chan);

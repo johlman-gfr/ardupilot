@@ -289,6 +289,16 @@ const AP_Param::GroupInfo AP_GPS::var_info[] = {
     AP_SUBGROUPINFO(params[1], "2_", 33, AP_GPS, AP_GPS::Params),
 #endif
 
+#if AP_GPS_PPS_ENABLED
+    // @Param: _PPS_PIN
+    // @DisplayName: GPS timepulse (PPS) input pin
+    // @Description: GPIO pin wired to the primary GPS's timepulse (1Hz, rising edge on the GPS second). Each edge locks the autopilot clock to UTC. Set the matching SERVOx_FUNCTION to -1 (GPIO) when using an AUX output pin. -1 disables.
+    // @Values: -1:Disabled,50:AUX1,51:AUX2,52:AUX3,53:AUX4,54:AUX5,55:AUX6
+    // @RebootRequired: False
+    // @User: Advanced
+    AP_GROUPINFO("_PPS_PIN", 40, AP_GPS, _pps_pin, -1),
+#endif
+
     AP_GROUPEND
 };
 
@@ -1099,6 +1109,10 @@ void AP_GPS::update(void)
     }
 #endif  // HAL_LOGING_ENABLED
 #endif  // GPS_MAX_RECEIVERS > 1
+
+#if AP_GPS_PPS_ENABLED
+    update_pps();
+#endif
 
 #ifndef HAL_BUILD_AP_PERIPH
     // update notify with gps status. We always base this on the primary_instance

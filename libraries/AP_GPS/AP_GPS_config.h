@@ -7,6 +7,11 @@
 #define AP_GPS_ENABLED 1
 #endif
 
+// GPS timepulse (PPS) input on a GPIO, see GPS_PPS_PIN
+#ifndef AP_GPS_PPS_ENABLED
+#define AP_GPS_PPS_ENABLED AP_GPS_ENABLED
+#endif
+
 #if AP_GPS_ENABLED
 /**
    maximum number of GPS instances available on this platform. If more

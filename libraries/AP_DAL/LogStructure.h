@@ -281,6 +281,7 @@ struct log_RGPH {
 // @Field: Stat: GPS fix status
 // @Field: NSats: number of satellites GPS is using
 // @Field: I: GPS sensor instance number
+// @Field: Type: GPS driver type (GPS_TYPE)
 struct log_RGPI {
     Vector3f antenna_offset;
     float lag_sec;

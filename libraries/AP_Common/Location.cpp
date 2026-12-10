@@ -107,8 +107,14 @@ Location Location::from_ekf_offset_NED_m(const Vector3d& ekf_offset_ned_m, AltFr
 void Location::update_from_radians(double lat_rad, double lng_rad)
 {
     // We use '* 1e9' because we want "high-precision" lat/lng when it's available
-    int64_t hplat = lat_rad * RAD_TO_DEG_DOUBLE * 1e9;
-    int64_t hplng = lng_rad * RAD_TO_DEG_DOUBLE * 1e9;
+#if AP_MATH_ALLOW_DOUBLE_FUNCTIONS
+    const double rad_to_deg = RAD_TO_DEG_DOUBLE;
+#else
+    // shortcut: constants are single precision on these boards, so HP SBF positions lose precision; use a double-math board (H7/SITL) for HP SBF
+    const double rad_to_deg = 180.0 / M_PI;
+#endif
+    int64_t hplat = lat_rad * rad_to_deg * 1e9;
+    int64_t hplng = lng_rad * rad_to_deg * 1e9;
 
     set_highprecision(hplat, hplng);
 }

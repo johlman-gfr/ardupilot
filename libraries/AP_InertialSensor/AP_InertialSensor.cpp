@@ -1812,7 +1812,7 @@ AP_InertialSensor::_init_gyro()
     DEV_PRINTF("\n");
     for (uint8_t k=0; k<num_gyros; k++) {
         if (!converged[k]) {
-            gcs().send_text(MAV_SEVERITY_ERROR,
+            GCS_SEND_TEXT(MAV_SEVERITY_ERROR,
                             "gyro[%u] calibration did not converge: diff=%f dps (expected < %f)",
                             (unsigned)k, (double)degrees(best_diff[k]),
                             (double)GYRO_INIT_MAX_DIFF_DPS);
@@ -1839,7 +1839,7 @@ AP_InertialSensor::_init_gyro()
     AP_Notify::flags.initialising = false;
     AP_Notify::flags.gyro_calibrated = true;
 
-    gcs().send_text(MAV_SEVERITY_INFO, "Gyro calibration complete");
+    GCS_SEND_TEXT(MAV_SEVERITY_INFO, "Gyro calibration complete");
 }
 
 // save parameters to eeprom
